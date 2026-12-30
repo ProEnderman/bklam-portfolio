@@ -203,8 +203,8 @@ database. It makes more requests than the default rate limits allow, so first ra
 - Development-only features (demo accounts, data generators, sign-in codes in the log, virtual time) need an explicitly
   active development profile. If one is switched on in production, or with no profile set, the backend refuses to start.
 - Migrations create demo accounts without a usable password.
-- Logs do not contain passwords, sign-in codes or rejected input values. Emails and phone numbers are masked, also inside
-  exception messages.
+- Logs do not contain passwords or rejected input values, and contain sign-in codes only in a development profile. Emails
+  and phone numbers are masked, also inside exception messages.
 - Compose publishes ports on `127.0.0.1` only and has no default database password.
 
 For a real deployment, connect the application as the non-superuser `app_tenant` role: PostgreSQL superusers bypass
