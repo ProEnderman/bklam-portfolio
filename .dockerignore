@@ -1,0 +1,12 @@
+# Build context of Dockerfile.backend: allow only what the image needs
+*
+!gradlew
+!gradle
+!build.gradle
+!settings.gradle
+!gradle.properties
+!lombok.config
+!src
+**/.DS_Store
+**/.env
+**/.env.*
