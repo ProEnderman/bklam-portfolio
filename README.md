@@ -125,7 +125,7 @@ Requirements: Docker with Compose v2. The demo data script also needs `bash`, `c
 docker compose up --build
 ```
 
-Open http://localhost:3000 and sign in with the printed password as one of the demo users:
+Open http://localhost:3000 (not `127.0.0.1`, which the default CORS settings reject) and sign in with the printed password as one of the demo users:
 
 | User | Role |
 |---|---|
