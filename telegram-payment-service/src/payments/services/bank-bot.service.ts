@@ -215,7 +215,7 @@ export class BankBotService {
         const ageMs = Date.now() - message.date * 1000;
         if (ageMs > 120000) return; // Skip messages older than 2 min
 
-        this.logger.log(`✅ Event: Incoming msg #${message.id} (age: ${Math.round(ageMs / 1000)}s): "${(message.message || '').substring(0, 80)}"`);
+        this.logger.log(`✅ Event: Incoming msg #${message.id} (age: ${Math.round(ageMs / 1000)}s)`);
         finish(message);
       };
 
@@ -271,11 +271,10 @@ export class BankBotService {
           if (msg.out) continue;
 
           const msgAge = Math.floor(Date.now() / 1000) - msg.date;
-          const msgText = (msg.message || '').substring(0, 80);
 
           // Must be newer than our sent message and recent
           if (msg.id > sentMessageId && msgAge < 120) {
-            this.logger.log(`✅ Poll: Found incoming msg #${msg.id} (age: ${msgAge}s): "${msgText}"`);
+            this.logger.log(`✅ Poll: Found incoming msg #${msg.id} (age: ${msgAge}s)`);
             return msg;
           }
         }
@@ -327,7 +326,7 @@ export class BankBotService {
     const mockPaymentUrl = `https://pay.bank.example/invoice/${data.invoiceNumber}?amount=${data.amount}`;
     const urlHash = this.cryptoService.sha256(mockPaymentUrl);
 
-    this.logger.log(`🎭 MOCK: Generated payment URL: ${mockPaymentUrl}`);
+    this.logger.log(`🎭 MOCK: Generated payment URL for ${data.paymentRequestId}`);
 
     return {
       success: true,

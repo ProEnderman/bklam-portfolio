@@ -250,7 +250,7 @@ export class MtprotoService {
     }
 
     // Create user stub
-    this.logger.log(`Creating user stub for ${userId} (${email})`);
+    this.logger.log(`Creating user stub for ${userId}`);
     return this.prisma.user.create({
       data: {
         id: userId,

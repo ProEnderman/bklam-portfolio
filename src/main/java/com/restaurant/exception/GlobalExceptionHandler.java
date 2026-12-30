@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.BindException;
+import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -30,10 +31,17 @@ import java.util.stream.Collectors;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    /** Field names and constraint codes only: rejected values can be passwords, login codes or personal data. */
+    private static String rejectedFields(BindingResult result) {
+        return result.getAllErrors().stream()
+                .map(e -> (e instanceof FieldError fe ? fe.getField() : e.getObjectName()) + " " + e.getCode())
+                .collect(Collectors.joining(", "));
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiErrorResponse> handleValidationExceptions(
             MethodArgumentNotValidException ex, HttpServletRequest request) {
-        log.warn("Validation error: {}", ex.getMessage());
+        log.warn("Validation error in fields: {}", rejectedFields(ex.getBindingResult()));
         String detail = ex.getBindingResult().getAllErrors().stream()
                 .map(error -> {
                     if (error instanceof FieldError fe) {
@@ -49,7 +57,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(BindException.class)
     public ResponseEntity<ApiErrorResponse> handleBindException(BindException ex, HttpServletRequest request) {
-        log.warn("Bind error: {}", ex.getMessage());
+        log.warn("Bind error in fields: {}", rejectedFields(ex.getBindingResult()));
         String message = ex.getBindingResult().getAllErrors().stream()
                 .map(err -> err instanceof FieldError fe
                         ? fe.getField() + ": " + fe.getDefaultMessage()
@@ -63,7 +71,9 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<ApiErrorResponse> handleConstraintViolation(
             ConstraintViolationException ex, HttpServletRequest request) {
-        log.warn("Constraint violation: {}", ex.getMessage());
+        log.warn("Constraint violation: {}", ex.getConstraintViolations().stream()
+                .map(v -> v.getPropertyPath() + " " + v.getConstraintDescriptor().getAnnotation().annotationType().getSimpleName())
+                .collect(Collectors.joining(", ")));
         String message = ex.getConstraintViolations().stream()
                 .map(v -> v.getPropertyPath() + ": " + v.getMessage())
                 .collect(Collectors.joining("; "));
@@ -75,7 +85,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiErrorResponse> handleNotReadable(
             HttpMessageNotReadableException ex, HttpServletRequest request) {
-        log.warn("Malformed request body: {}", ex.getMessage());
+        log.warn("Malformed request body: {}", ex.getMostSpecificCause().getClass().getSimpleName());
         return ResponseEntity.badRequest()
                 .body(ApiErrorResponse.of(request, HttpStatus.BAD_REQUEST, "MALFORMED_REQUEST",
                         "Некорректное тело запроса."));
@@ -84,7 +94,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ApiErrorResponse> handleTypeMismatch(
             MethodArgumentTypeMismatchException ex, HttpServletRequest request) {
-        log.warn("Type mismatch: {}", ex.getMessage());
+        log.warn("Type mismatch: parameter {}", ex.getName());
         String msg = "Неверный параметр запроса.";
         if (ex.getName() != null) {
             msg = "Неверный формат параметра: " + ex.getName();
@@ -215,7 +225,7 @@ public class GlobalExceptionHandler {
     /** Payment service returned 5xx. */
     @ExceptionHandler(HttpServerErrorException.class)
     public ResponseEntity<ApiErrorResponse> handleHttpServerError(HttpServerErrorException ex, HttpServletRequest request) {
-        log.error("Payment service error {}: {}", ex.getStatusCode(), ex.getResponseBodyAsString(), ex);
+        log.error("Payment service error {}", ex.getStatusCode());
         return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
                 .body(ApiErrorResponse.of(request, HttpStatus.BAD_GATEWAY, "PAYMENT_SERVICE_ERROR",
                         "Ошибка сервиса оплаты. Попробуйте позже."));
@@ -224,7 +234,7 @@ public class GlobalExceptionHandler {
     /** Payment service returned 4xx (e.g. 401, 400). */
     @ExceptionHandler(HttpClientErrorException.class)
     public ResponseEntity<ApiErrorResponse> handleHttpClientError(HttpClientErrorException ex, HttpServletRequest request) {
-        log.warn("Payment service client error {}: {}", ex.getStatusCode(), ex.getResponseBodyAsString());
+        log.warn("Payment service client error {}", ex.getStatusCode());
         HttpStatus st = HttpStatus.resolve(ex.getStatusCode().value());
         if (st == null) {
             st = HttpStatus.BAD_REQUEST;

@@ -58,7 +58,7 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
       throw err || new UnauthorizedException(`JWT validation failed: ${info?.message || 'Unknown error'}`);
     }
     
-    this.logger.debug(`✅ JWT validated successfully for user: ${user.email}`);
+    this.logger.debug(`✅ JWT validated successfully for user: ${user.id}`);
     return user;
   }
 }

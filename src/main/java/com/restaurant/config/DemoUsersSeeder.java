@@ -18,10 +18,10 @@ import java.util.List;
 /**
  * Unlocks the synthetic demo accounts created by Flyway (V13/V15) with a password from the environment.
  * Migrations ship these accounts without a usable password hash, so no credential is stored in the repository.
- * Off by default and never available in the production profile.
+ * Off by default and available only with a development profile, see {@link DevOnlyFeatures}.
  */
 @Component
-@Profile("!prod")
+@Profile(DevOnlyFeatures.PROFILE_EXPRESSION)
 @Order(Ordered.LOWEST_PRECEDENCE)
 public class DemoUsersSeeder implements ApplicationRunner {
 

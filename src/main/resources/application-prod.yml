@@ -19,6 +19,16 @@ logging:
     root: INFO
     com.restaurant: INFO
 
+# PostgreSQL error details repeat column values (for example a duplicate email); keep them out of logs.
+app:
+  datasource:
+    tenant:
+      data-source-properties:
+        logServerErrorDetail: false
+    platform:
+      data-source-properties:
+        logServerErrorDetail: false
+
 security:
   allow-insecure-dev-secrets: false
 

@@ -14,6 +14,10 @@ public class RateLimitPathGroupResolver {
         String m = method != null ? method.toUpperCase() : "GET";
         boolean mutating = "POST".equals(m) || "PUT".equals(m) || "PATCH".equals(m) || "DELETE".equals(m);
 
+        // Session checks made on every page load; they accept no credentials, so the strict limit is not needed.
+        if ("GET".equals(m) && (uri.equals("/api/auth/me") || uri.equals("/api/auth/csrf"))) {
+            return "standard";
+        }
         if (uri.startsWith("/api/auth/")) {
             return "auth";
         }

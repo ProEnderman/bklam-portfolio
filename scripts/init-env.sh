@@ -20,6 +20,7 @@ while IFS= read -r line || [[ -n "$line" ]]; do
     DB_PASSWORD=*) line="DB_PASSWORD=$(openssl rand -hex 16)" ;;
     EMAIL_DEV_LOG_CODES=*|SEED_DEMO_USERS_ENABLED=*|DEMO_ORDER_SEED_ENABLED=*|DEMO_BOOKING_SEED_ENABLED=*)
       line="${line%%=*}=$demo" ;;
+    COMPOSE_SPRING_PROFILE=*) [[ "$demo" == true ]] && line="COMPOSE_SPRING_PROFILE=demo" ;;
     SEED_DEMO_USERS_PASSWORD=*) [[ "$demo" == true ]] && line="SEED_DEMO_USERS_PASSWORD=$demo_password" ;;
   esac
   printf '%s\n' "$line"

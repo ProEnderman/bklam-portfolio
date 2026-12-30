@@ -36,6 +36,13 @@ class EmailServiceDevModeTest {
                 .hasMessageContaining("SMTP2GO API key is not configured");
     }
 
+    /** A deployment that forgets to set a profile must not log login codes. */
+    @Test
+    void devFlagIsIgnoredWithoutAnyProfile() {
+        assertThatThrownBy(() -> service(true).sendVerificationCode("worker@demo.test", "000000"))
+                .hasMessageContaining("SMTP2GO API key is not configured");
+    }
+
     @Test
     void missingApiKeyStillFailsByDefault() {
         assertThatThrownBy(() -> service(false, "dev").sendVerificationCode("worker@demo.test", "000000"))

@@ -1,5 +1,6 @@
 package com.restaurant.security;
 
+import com.restaurant.config.DevOnlyFeatures;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.env.EnvironmentPostProcessor;
 import org.springframework.core.Ordered;
@@ -26,6 +27,8 @@ public class EarlySecuritySecretsEnvironmentPostProcessor implements Environment
 
     @Override
     public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
+        DevOnlyFeatures.rejectOutsideDevelopment(environment);
+
         String jwtSecret = trim(getFirst(environment, "jwt.secret", "JWT_SECRET"));
         String forecastSecretB64 = trim(getFirst(environment, "forecast.internal_jwt.secret", "FORECAST_INTERNAL_JWT_SECRET_B64")); // gitleaks:allow (property names, not a value)
         String qrSigningSecret = trim(getFirst(environment, "qr.signing.secret", "QR_SIGNING_SECRET"));
@@ -69,7 +72,7 @@ public class EarlySecuritySecretsEnvironmentPostProcessor implements Environment
     private static boolean isNonDevProfile(ConfigurableEnvironment environment) {
         String[] activeProfiles = environment.getActiveProfiles();
         if (activeProfiles.length == 0) {
-            return false;
+            return true; // no profile counts as production
         }
         return Arrays.stream(activeProfiles)
                 .map(p -> p == null ? "" : p.toLowerCase(Locale.ROOT))

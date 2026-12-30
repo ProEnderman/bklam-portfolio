@@ -70,8 +70,9 @@ logging:
     com.restaurant: INFO
   pattern:
     # MDC key reqId set by RequestCorrelationFilter (X-Request-Id)
-    console: "%d{yyyy-MM-dd HH:mm:ss} [%X{reqId:-}] - %msg%n"
-    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+    # %mask hides emails and phone numbers, including those in exception messages (see logback-spring.xml)
+    console: "%nopex%d{yyyy-MM-dd HH:mm:ss} [%X{reqId:-}] - %mask(%msg%n%wEx)"
+    file: "%nopex%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %mask(%msg%n%wEx)"
   file:
     name: logs/application.log
 
@@ -132,7 +133,7 @@ app:
       api-key: ${SMTP2GO_API_KEY:}
     from-name: Restaurant Management System
     from-address: ${SMTP2GO_FROM_EMAIL:noreply@example.com}  # Email адрес отправителя
-    # Local development only: print login codes to the log instead of emailing them (ignored in the prod profile).
+    # Local development only: print login codes to the log instead of emailing them (needs a development profile).
     dev-log-codes: ${EMAIL_DEV_LOG_CODES:false}
 
 outbox:

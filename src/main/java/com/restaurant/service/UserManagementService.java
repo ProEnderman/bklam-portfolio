@@ -1,5 +1,6 @@
 package com.restaurant.service;
 
+import com.restaurant.util.LogSanitizer;
 import com.restaurant.dto.CreateAdminRequest;
 import com.restaurant.dto.UpdateWorkerRequest;
 import com.restaurant.dto.UserDto;
@@ -66,7 +67,7 @@ public class UserManagementService {
     
     @Transactional
     public UserDto createWorker(CreateAdminRequest request) {
-        log.info("Creating REGULAR_WORKER: {}", request.email());
+        log.info("Creating REGULAR_WORKER: {}", LogSanitizer.maskEmail(request.email()));
         if (!SecurityUtils.isAdmin() && !SecurityUtils.hasPermission(com.restaurant.model.UserPermission.CREATE_WORKERS)) {
             throw new BusinessException("You don't have permission to create workers");
         }

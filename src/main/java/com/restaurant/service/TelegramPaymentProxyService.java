@@ -53,7 +53,7 @@ public class TelegramPaymentProxyService {
         );
         
         log.info("✅ Generated JWT token for user: {} (userId: {}, role: {}, restaurantId: {})", 
-            user.getUsername(), user.getId(), user.getRole(), user.getRestaurantId());
+            LogSanitizer.maskEmail(user.getUsername()), user.getId(), user.getRole(), user.getRestaurantId());
         log.debug("Generated service JWT state: {}", LogSanitizer.tokenState(token));
         
         return token;

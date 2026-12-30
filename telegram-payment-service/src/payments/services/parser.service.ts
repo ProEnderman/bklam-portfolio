@@ -43,7 +43,7 @@ export class ParserService {
         
         // In test mode, accept any valid URL
         if (this.acceptAnyUrl) {
-          this.logger.debug(`Extracted payment URL (any mode): ${url}`);
+          this.logger.debug(`Extracted payment URL (any mode)`);
           return url;
         }
 
@@ -56,7 +56,7 @@ export class ParserService {
         });
 
         if (isAllowed) {
-          this.logger.debug(`Extracted payment URL: ${url}`);
+          this.logger.debug(`Extracted payment URL`);
           return url;
         }
       } catch {
@@ -69,7 +69,7 @@ export class ParserService {
     // принять первый найденный URL с предупреждением (для тестирования)
     if (urls.length > 0) {
       const firstUrl = urls[0]!;
-      this.logger.warn(`⚠️ No URL matched allowed domains. Accepting first URL as fallback: ${firstUrl}`);
+      this.logger.warn(`⚠️ No URL matched allowed domains. Accepting first URL as fallback`);
       this.logger.warn(`   Allowed domains: ${this.allowedDomains.join(', ')}`);
       this.logger.warn(`   Set BANK_ALLOWED_DOMAINS=* in .env to accept any URL`);
       return firstUrl;

@@ -55,7 +55,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       restaurantId: String(restaurantId || 'unknown'),
     };
     
-    console.log('✅ User validated from token:', user.email, 'role:', user.role);
+    console.log('✅ User validated from token, role:', user.role);
     return user;
   }
 }

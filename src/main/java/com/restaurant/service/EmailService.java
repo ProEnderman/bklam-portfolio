@@ -4,10 +4,10 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import com.restaurant.config.DevOnlyFeatures;
 import com.restaurant.util.LogSanitizer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
-import org.springframework.core.env.Profiles;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -26,7 +26,7 @@ public class EmailService {
     private final RestTemplate restTemplate;
     private final Environment environment;
 
-    /** Local development only: print the login code to the log instead of emailing it. Ignored in the prod profile. */
+    /** Local development only: print the login code to the log instead of emailing it. Needs a development profile, see {@link DevOnlyFeatures}. */
     @Value("${app.email.dev-log-codes:false}")
     private boolean devLogCodes;
     
@@ -42,12 +42,12 @@ public class EmailService {
     private static final String SMTP2GO_API_URL = "https://api.smtp2go.com/v3/email/send";
     
     public void sendVerificationCode(String toEmail, String code) {
-        if (devLogCodes && !environment.acceptsProfiles(Profiles.of("prod"))) {
-            log.warn("[DEV ONLY] EMAIL_DEV_LOG_CODES=true, email not sent. Login code for {}: {}", toEmail, code);
+        if (devLogCodes && DevOnlyFeatures.isAllowed(environment)) {
+            log.warn("[DEV ONLY] EMAIL_DEV_LOG_CODES=true, email not sent. Login code for {}: {}", LogSanitizer.maskEmail(toEmail), code);
             return;
         }
         try {
-            log.debug("Preparing to send verification code to: {} via SMTP2GO REST API", toEmail);
+            log.debug("Preparing to send verification code to: {} via SMTP2GO REST API", LogSanitizer.maskEmail(toEmail));
             log.debug("API Key state: {}", LogSanitizer.secretState(apiKey));
             log.debug("From address: {}", fromAddress);
             
@@ -70,7 +70,7 @@ public class EmailService {
             
             HttpEntity<Smtp2GoRequest> entity = new HttpEntity<>(request, headers);
             
-            log.debug("Sending email via SMTP2GO API from: {} to: {}", fromAddress, toEmail);
+            log.debug("Sending email via SMTP2GO API from: {} to: {}", fromAddress, LogSanitizer.maskEmail(toEmail));
             ResponseEntity<Smtp2GoResponse> response = restTemplate.postForEntity(
                 SMTP2GO_API_URL, 
                 entity, 
@@ -90,7 +90,7 @@ public class EmailService {
                     (response.getBody().getError() != null && !response.getBody().getError().isEmpty())) {
                     String errorMsg = String.format("SMTP2GO API error: code=%s, error=%s", 
                         response.getBody().getErrorCode(), response.getBody().getError());
-                    log.error("{} From: {}, To: {}", errorMsg, fromAddress, toEmail);
+                    log.error("{} From: {}, To: {}", errorMsg, fromAddress, LogSanitizer.maskEmail(toEmail));
                     throw new RuntimeException("Failed to send email via SMTP2GO API: " + errorMsg);
                 }
                 
@@ -98,26 +98,26 @@ public class EmailService {
                     String emailId = response.getBody().getData().getEmailId();
                     if (emailId != null && !emailId.isEmpty()) {
                 log.info("Verification code sent successfully to: {} via SMTP2GO. Email ID: {}", 
-                            toEmail, emailId);
+                            LogSanitizer.maskEmail(toEmail), emailId);
                     } else {
                         log.warn("SMTP2GO API returned success but email_id is empty. Response: {}", response.getBody());
                     }
                 } else {
-                    log.warn("SMTP2GO API response data is null for email: {}", toEmail);
+                    log.warn("SMTP2GO API response data is null for email: {}", LogSanitizer.maskEmail(toEmail));
                 }
             } else {
-                log.warn("SMTP2GO API response body is null for email: {}", toEmail);
+                log.warn("SMTP2GO API response body is null for email: {}", LogSanitizer.maskEmail(toEmail));
             }
             
         } catch (org.springframework.web.client.HttpClientErrorException e) {
             log.error("SMTP2GO API error. Status: {}, Response: {}. From: {}, To: {}", 
-                e.getStatusCode(), e.getResponseBodyAsString(), fromAddress, toEmail, e);
+                e.getStatusCode(), e.getResponseBodyAsString(), fromAddress, LogSanitizer.maskEmail(toEmail), e);
             throw new RuntimeException("Failed to send email via SMTP2GO API: " + e.getMessage(), e);
         } catch (org.springframework.web.client.ResourceAccessException e) {
-            log.error("Network error connecting to SMTP2GO API. From: {}, To: {}", fromAddress, toEmail, e);
+            log.error("Network error connecting to SMTP2GO API. From: {}, To: {}", fromAddress, LogSanitizer.maskEmail(toEmail), e);
             throw new RuntimeException("Failed to connect to SMTP2GO API. Check network connection.", e);
         } catch (Exception e) {
-            log.error("Unexpected error sending verification code to: {}", toEmail, e);
+            log.error("Unexpected error sending verification code to: {}", LogSanitizer.maskEmail(toEmail), e);
             throw new RuntimeException("Failed to send verification code: " + e.getMessage(), e);
         }
     }

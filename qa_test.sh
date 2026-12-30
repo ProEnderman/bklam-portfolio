@@ -737,7 +737,7 @@ cat > "$REPORT_FILE" << ENDREPORT
 
 **Date:** $(date '+%Y-%m-%d %H:%M:%S')  
 **Environment:** macOS / Local — PostgreSQL 14, Redis 7, Java 17, Node 24, Python 3.13  
-**Backend:** Spring Boot 3.2.5 on port 8080  
+**Backend:** Spring Boot 3.5 on port 8080  
 **Frontend:** Vite/React on port 3000  
 **Forecast:** FastAPI/Uvicorn on port 8090  
 

@@ -496,7 +496,7 @@ public class OrderService {
             throw ex;
         }
         
-        log.info("Created order with id: {}, name: {}, tableId: {}", saved.getId(), saved.getName(), tableId);
+        log.info("Created order with id: {}, tableId: {}", saved.getId(), tableId);
         businessMetrics.incrementOrdersCreated();
 
         // Логирование активности в отдельной транзакции

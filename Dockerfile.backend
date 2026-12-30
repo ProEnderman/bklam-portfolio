@@ -21,7 +21,8 @@ WORKDIR /app
 RUN groupadd -r appuser && useradd -r -g appuser appuser
 COPY --from=build /app/build/libs/*.jar ./libs/
 # Директории для загрузки изображений (категории, блюда, hall) — должны существовать и быть доступны appuser
-RUN mkdir -p /app/uploads/categories /app/uploads/dishes /app/uploads/hall/assets && chown -R appuser:appuser /app/uploads
+# /app/logs: target of logging.file.name in application.yml
+RUN mkdir -p /app/uploads/categories /app/uploads/dishes /app/uploads/hall/assets /app/logs && chown -R appuser:appuser /app/uploads /app/logs
 USER appuser
 EXPOSE 8080
 ENTRYPOINT ["sh", "-c", "exec java -jar $(ls /app/libs/*.jar 2>/dev/null | grep -v plain | head -1)"]

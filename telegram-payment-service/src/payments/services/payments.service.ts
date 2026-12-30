@@ -67,7 +67,7 @@ export class PaymentsService {
       });
     }
 
-    this.logger.log(`Creating user stub for ${userId} (${email})`);
+    this.logger.log(`Creating user stub for ${userId}`);
     return this.prisma.user.create({
       data: {
         id: userId,

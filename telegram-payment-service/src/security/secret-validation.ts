@@ -1,6 +1,7 @@
 import { Buffer } from 'buffer';
 
-const DEV_ENVS = new Set(['', 'dev', 'development', 'local', 'test']);
+// An unset environment name counts as production.
+const DEV_ENVS = new Set(['dev', 'development', 'local', 'test']);
 
 function currentEnv(): string {
   return (
@@ -55,6 +56,10 @@ function decodeBase64Strict(name: string, value: string): Buffer {
 }
 
 export function validateSecretsOrThrow(): void {
+  if (isNonDevEnvironment() && (process.env.MOCK_BANK_BOT || '').trim().toLowerCase() === 'true') {
+    throw new Error('MOCK_BANK_BOT is a development-only switch; set APP_ENV=dev on a local machine or turn it off');
+  }
+
   const strict = isNonDevEnvironment() || !allowInsecureDevSecrets();
 
   const jwtSecret = requireString('JWT_SECRET');

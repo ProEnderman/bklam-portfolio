@@ -460,8 +460,7 @@ public class BookingNotificationService {
             boolean isLastBooking = isLastActiveBookingOfCustomer(booking, customerBookings);
 
             if (!isLastBooking) {
-                log.debug("Skipping OVERDUE for booking #{} — not the last booking of customer '{}'",
-                    booking.getId(), customerKey);
+                log.debug("Skipping OVERDUE for booking #{}: not the customer's last booking", booking.getId());
                 continue;
             }
 

@@ -1,5 +1,6 @@
 package com.restaurant.service;
 
+import com.restaurant.util.LogSanitizer;
 import com.restaurant.audit.AuditActions;
 import com.restaurant.audit.StructuredAudit;
 import com.restaurant.dto.CreateAdminRequest;
@@ -187,7 +188,7 @@ public class PlatformService {
     
     @Transactional
     public UserDto createAdminForRestaurant(Long restaurantId, CreateAdminRequest request) {
-        log.info("Creating ADMIN for restaurant id: {}, email: {}", restaurantId, request.email());
+        log.info("Creating ADMIN for restaurant id: {}, email: {}", restaurantId, LogSanitizer.maskEmail(request.email()));
         if (!SecurityUtils.isHeadAdmin()) {
             throw new BusinessException("Only HEAD_ADMIN can create admins");
         }
@@ -203,7 +204,7 @@ public class PlatformService {
         log.debug("Restaurant found: {}", restaurant.getName());
 
         if (userRepository.existsByUsername(email)) {
-            log.warn("User with email '{}' already exists", email);
+            log.warn("User with email '{}' already exists", LogSanitizer.maskEmail(email));
             throw new BusinessException("User with email '" + email + "' already exists");
         }
 
@@ -216,8 +217,8 @@ public class PlatformService {
         user.setLastName(request.lastName());
         user.setIsActive(true);
         
-        log.debug("Saving user: email={}, firstName={}, lastName={}, role={}, restaurantId={}", 
-            user.getUsername(), user.getFirstName(), user.getLastName(), user.getRole(), restaurantId);
+        log.debug("Saving user: email={}, role={}, restaurantId={}",
+            LogSanitizer.maskEmail(user.getUsername()), user.getRole(), restaurantId);
         
         User saved = userRepository.save(user);
         
@@ -254,7 +255,7 @@ public class PlatformService {
         }
         
         UserDto result = UserDto.fromEntity(saved);
-        log.debug("Returning UserDto: id={}, username={}, role={}", result.id(), result.username(), result.role());
+        log.debug("Returning UserDto: id={}, username={}, role={}", result.id(), LogSanitizer.maskEmail(result.username()), result.role());
         return result;
     }
     

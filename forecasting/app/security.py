@@ -5,10 +5,11 @@ import base64
 import os
 from typing import Annotated
 
+import jwt
 from fastapi import Header, HTTPException
-from jose import JWTError, jwt
 
-_DEV_ENVS = {"", "dev", "development", "local", "test"}
+# An unset environment name counts as production.
+_DEV_ENVS = {"dev", "development", "local", "test"}
 
 
 def _is_non_dev_environment() -> bool:
@@ -28,6 +29,7 @@ def _is_placeholder(value: str) -> bool:
         or "test-secret" in v
         or "your-secret" in v
         or "dev-jwt-secret" in v
+        or "replace_with" in v
     )
 
 
@@ -70,7 +72,7 @@ def verify_internal_jwt(
             algorithms=["HS256"],
             issuer=ISSUER,
         )
-    except JWTError:
+    except jwt.PyJWTError:
         return None
     if payload.get("scope") != "forecast":
         return None
@@ -94,7 +96,7 @@ def require_internal_jwt(
             algorithms=["HS256"],
             issuer=ISSUER,
         )
-    except JWTError as e:
+    except jwt.PyJWTError:
         raise HTTPException(status_code=401, detail="Invalid token")
     if payload.get("scope") != "forecast":
         raise HTTPException(status_code=403, detail="Invalid scope")

@@ -4,8 +4,8 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.authorization.AuthorizationManager;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -24,7 +24,7 @@ import java.util.List;
 /**
  * Minimal security config for InternalForecastDataAuthIT: only internal forecast path + filter.
  */
-@Configuration
+@TestConfiguration // not picked up by component scanning in full-context tests
 @EnableWebSecurity
 public class InternalForecastDataAuthTestConfig {
 
@@ -48,7 +48,7 @@ public class InternalForecastDataAuthTestConfig {
                                            FilterChain chain) throws ServletException, IOException {
                 if ("true".equalsIgnoreCase(request.getHeader(TEST_NORMAL_USER_HEADER))) {
                     var auth = new org.springframework.security.authentication.UsernamePasswordAuthenticationToken(
-                            "user@test.com",
+                            "user@demo.test",
                             null,
                             List.of(new SimpleGrantedAuthority("ROLE_ADMIN"))
                     );

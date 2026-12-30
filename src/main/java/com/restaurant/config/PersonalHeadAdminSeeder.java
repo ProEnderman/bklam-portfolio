@@ -20,7 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
  * Use for a real mailbox and password you keep in {@code .env} (not committed).
  */
 @Component
-@Profile("!prod")
+@Profile(DevOnlyFeatures.PROFILE_EXPRESSION)
 @Order(Ordered.LOWEST_PRECEDENCE)
 public class PersonalHeadAdminSeeder implements ApplicationRunner {
 

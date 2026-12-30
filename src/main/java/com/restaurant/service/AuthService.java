@@ -87,7 +87,7 @@ public class AuthService {
         }
         String password = AuthInputNormalizer.stripNulCharsFromPassword(request.password());
         try {
-            log.debug("Requesting verification code for email: {}", loginId);
+            log.debug("Requesting verification code for email: {}", LogSanitizer.maskEmail(loginId));
             Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(loginId, password)
             );
@@ -99,24 +99,24 @@ public class AuthService {
             // Генерируем и отправляем код подтверждения, получаем challenge_id
             String challengeId = verificationCodeService.generateAndSendCode(user);
             
-            log.debug("Verification code sent to: {}, challengeId: {}", user.getUsername(), challengeId);
+            log.debug("Verification code sent to: {}, challengeId: {}", LogSanitizer.maskEmail(user.getUsername()), challengeId);
             return challengeId;
         } catch (org.springframework.security.authentication.BadCredentialsException e) {
             businessMetrics.incrementAuthFailure();
             auditAuthCredentialsFailure(loginId, "BAD_CREDENTIALS");
-            log.error("Bad credentials for email: {}", loginId, e);
+            log.error("Bad credentials for email: {}", LogSanitizer.maskEmail(loginId), e);
             throw new BusinessException("Invalid email or password");
         } catch (org.springframework.security.core.userdetails.UsernameNotFoundException e) {
             businessMetrics.incrementAuthFailure();
             auditAuthCredentialsFailure(loginId, "USER_NOT_FOUND");
-            log.error("User not found for email: {}", loginId, e);
+            log.error("User not found for email: {}", LogSanitizer.maskEmail(loginId), e);
             throw new BusinessException("Invalid email or password");
         } catch (BusinessException e) {
             throw e;
         } catch (Exception e) {
             businessMetrics.incrementAuthFailure();
             auditAuthCredentialsFailure(loginId, "ERROR");
-            log.error("Error requesting verification code for email: {}", loginId, e);
+            log.error("Error requesting verification code for email: {}", LogSanitizer.maskEmail(loginId), e);
             // Показываем более детальную ошибку для отладки
             String errorMessage = e.getMessage() != null ? e.getMessage() : "Failed to request verification code";
             throw new BusinessException("Failed to request verification code: " + errorMessage);
@@ -169,7 +169,7 @@ public class AuthService {
             
             // Сохраняем refresh token (обрезаем пробелы)
             String trimmedRefreshTokenValue = refreshTokenValue.trim();
-            log.info("Creating refresh token for user {}: {}", user.getUsername(),
+            log.info("Creating refresh token for user {}: {}", LogSanitizer.maskEmail(user.getUsername()),
                 LogSanitizer.tokenState(trimmedRefreshTokenValue));
             
             RefreshToken refreshToken = new RefreshToken();
@@ -193,7 +193,7 @@ public class AuthService {
             } else {
                 RefreshToken foundToken = verifyToken.get();
                 log.info("Refresh token saved and verified for user {}: tokenId={}, expiresAt={}, foundTokenId={}", 
-                    user.getUsername(), 
+                    LogSanitizer.maskEmail(user.getUsername()), 
                     savedRefreshToken.getId(), 
                     savedRefreshToken.getExpiresAt(),
                     foundToken.getId());
@@ -204,7 +204,7 @@ public class AuthService {
             setRefreshTokenCookie(response, trimmedRefreshTokenValue);
             
             log.info("Login successful for user: {}, refresh token set in cookie, tokenId={}", 
-                user.getUsername(), savedRefreshToken.getId());
+                LogSanitizer.maskEmail(user.getUsername()), savedRefreshToken.getId());
             
             // Создаем ответ ДО логирования активности, чтобы убедиться, что токен сохранен
             AuthResponse responseObj = new AuthResponse(
@@ -260,7 +260,7 @@ public class AuthService {
         // ВАЖНО: Этот метод требует доработки для работы с новой системой
         // В будущем этот метод должен быть удален
         try {
-            log.warn("Using deprecated verifyCodeAndLogin method for email: {}", loginRequest.email());
+            log.warn("Using deprecated verifyCodeAndLogin method for email: {}", LogSanitizer.maskEmail(loginRequest.email()));
 
             String loginId = AuthInputNormalizer.normalizeLoginIdentifierForLookup(loginRequest.email());
             if (loginId == null) {
@@ -409,17 +409,17 @@ public class AuthService {
         }
         
         RefreshToken refreshToken = tokenOptional.get();
-        log.info("Refresh token found for user: {}", refreshToken.getUser().getUsername());
+        log.info("Refresh token found for user: {}", LogSanitizer.maskEmail(refreshToken.getUser().getUsername()));
         
         if (refreshToken.isExpired()) {
-            log.warn("Refresh token expired for user: {}", refreshToken.getUser().getUsername());
+            log.warn("Refresh token expired for user: {}", LogSanitizer.maskEmail(refreshToken.getUser().getUsername()));
             refreshTokenRepository.delete(refreshToken);
             auditTokenRefreshFailure("EXPIRED");
             throw new BusinessException("Refresh token expired");
         }
         
         if (refreshToken.getRevoked() != null && refreshToken.getRevoked()) {
-            log.warn("Refresh token revoked for user: {}", refreshToken.getUser().getUsername());
+            log.warn("Refresh token revoked for user: {}", LogSanitizer.maskEmail(refreshToken.getUser().getUsername()));
             auditTokenRefreshFailure("REVOKED");
             throw new BusinessException("Refresh token revoked");
         }
@@ -444,7 +444,7 @@ public class AuthService {
         setAccessTokenCookie(response, newAccessToken);
         // Оставляем старый refresh token в cookie и базе
         
-        log.info("Token refreshed successfully for user: {}, new refresh token set in cookie", user.getUsername());
+        log.info("Token refreshed successfully for user: {}, new refresh token set in cookie", LogSanitizer.maskEmail(user.getUsername()));
         
         // REFRESH_TOKEN не логируем в Activity Log, чтобы не захламлять журнал
         auditTokenRefreshSuccess(user);

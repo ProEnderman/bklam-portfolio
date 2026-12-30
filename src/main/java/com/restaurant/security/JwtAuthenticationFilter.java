@@ -1,5 +1,6 @@
 package com.restaurant.security;
 
+import com.restaurant.util.LogSanitizer;
 import com.restaurant.observability.BusinessMetrics;
 import com.restaurant.util.AuthInputNormalizer;
 import jakarta.servlet.FilterChain;
@@ -71,7 +72,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     log.warn("JWT Filter - rejected malformed username from token");
                     businessMetrics.incrementAuthFailure();
                 } else {
-                    log.debug("JWT Filter - Valid token for user: {}", normalized);
+                    log.debug("JWT Filter - Valid token for user: {}", LogSanitizer.maskEmail(normalized));
                     UserDetails userDetails = userDetailsService.loadUserByUsername(normalized);
 
                     UsernamePasswordAuthenticationToken authentication =
@@ -82,7 +83,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         );
                     authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(authentication);
-                    log.debug("JWT Filter - Authentication set for user: {}", normalized);
+                    log.debug("JWT Filter - Authentication set for user: {}", LogSanitizer.maskEmail(normalized));
                 }
             } catch (Exception ex) {
                 businessMetrics.incrementAuthFailure();

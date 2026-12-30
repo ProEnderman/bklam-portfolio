@@ -1,5 +1,6 @@
 package com.restaurant.security;
 
+import com.restaurant.util.LogSanitizer;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.restaurant.model.Role;
@@ -58,7 +59,7 @@ public class CustomUserDetailsService implements UserDetailsService {
             log.warn("Rejected malformed username for lookup");
             throw new UsernameNotFoundException("User not found");
         }
-        log.debug("Loading user by username (platform JDBC): {}", normalized);
+        log.debug("Loading user by username (platform JDBC): {}", LogSanitizer.maskEmail(normalized));
         try {
             UserPrincipal principal = platformJdbcTemplate.queryForObject(
                     USER_LOOKUP_SQL,
@@ -66,11 +67,11 @@ public class CustomUserDetailsService implements UserDetailsService {
                     normalized
             );
             log.debug("User found: ID={}, username={}, role={}, active={}",
-                    principal.getId(), principal.getUsername(), principal.getRole(), principal.isEnabled());
+                    principal.getId(), LogSanitizer.maskEmail(principal.getUsername()), principal.getRole(), principal.isEnabled());
             return principal;
         } catch (EmptyResultDataAccessException e) {
-            log.error("User not found with username: {}", normalized);
-            throw new UsernameNotFoundException("User not found with username: " + normalized);
+            log.error("User not found with username: {}", LogSanitizer.maskEmail(normalized));
+            throw new UsernameNotFoundException("User not found");
         }
     }
 

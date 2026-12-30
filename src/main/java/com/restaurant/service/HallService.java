@@ -1,5 +1,6 @@
 package com.restaurant.service;
 
+import com.restaurant.util.LogSanitizer;
 import com.restaurant.dto.HallDtos;
 import com.restaurant.exception.BusinessException;
 import com.restaurant.exception.ResourceNotFoundException;
@@ -108,7 +109,7 @@ public class HallService {
         boolean hasPermission = SecurityUtils.hasPermission(com.restaurant.model.UserPermission.MANAGE_HALL_MAP);
         
         log.info("requireAdmin check: user={}, role={}, isAdmin={}, isHeadAdmin={}, hasPermission={}", 
-            user != null ? user.getUsername() : "null", role, isAdmin, isHeadAdmin, hasPermission);
+            user != null ? LogSanitizer.maskEmail(user.getUsername()) : "null", role, isAdmin, isHeadAdmin, hasPermission);
         
         if (isHeadAdmin) {
             log.warn("HEAD_ADMIN attempted to access hall map editor");

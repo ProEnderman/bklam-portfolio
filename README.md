@@ -107,7 +107,7 @@ Selected specifications and run history are created at runtime and are not commi
 
 | Area | Stack |
 |---|---|
-| Backend | Java 17, Spring Boot 3.2, Spring Security, Spring Data JPA, Flyway, Bucket4j, ShedLock, Apache POI |
+| Backend | Java 17, Spring Boot 3.5, Spring Security, Spring Data JPA, Flyway, Bucket4j, ShedLock, Apache POI |
 | Forecasting | Python 3.11, FastAPI, pandas, statsmodels, Prophet |
 | Frontend | React 18, TypeScript, Vite, Vitest |
 | Payment links | Node.js 20, NestJS 10, Prisma, BullMQ |
@@ -133,7 +133,8 @@ Open http://localhost:3000 and sign in with the printed password as one of the d
 | `admin@demo.test` | `ADMIN` of the demo restaurant |
 | `worker@demo.test` | `REGULAR_WORKER` |
 
-Sign-in uses a one-time code. In demo mode the code is written to the backend log instead of being emailed:
+Sign-in uses a one-time code. `--demo` activates the `demo` Spring profile, in which the code is written to the backend
+log instead of being emailed:
 
 ```bash
 docker compose logs backend | grep "DEV ONLY"
@@ -166,7 +167,8 @@ and needs its own configuration, described in `telegram-payment-service/env.exam
 ### Configuration
 
 All settings come from environment variables, documented in [`.env.example`](.env.example). `./scripts/init-env.sh`
-without `--demo` generates secrets but leaves demo accounts, data generators and logged sign-in codes disabled.
+without `--demo` generates secrets but leaves demo accounts, data generators and logged sign-in codes disabled. Signing in
+then needs an SMTP2GO API key.
 
 ## API
 
@@ -189,16 +191,20 @@ With the backend running outside the production profile:
 The forecasting tests need `APP_ENV=dev`, `ALLOW_INSECURE_DEV_SECRETS=true` and `FORECAST_INTERNAL_JWT_SECRET_B64` set
 to any base64 value of at least 32 bytes. `.github/workflows/ci.yml` shows the full setup.
 
-`qa_test.sh` creates tenants, users and orders. It makes more requests than the default rate limits allow, so start the
-backend with higher `RATE_LIMIT_*` values, and use it only on a disposable local database.
+`qa_test.sh` creates tenants, users and orders, and needs the demo setup (`init-env.sh --demo`) on a fresh, disposable
+database. It makes more requests than the default rate limits allow, so first raise the limits in `.env`, for example
+`RATE_LIMIT_AUTH=100000`, and likewise `RATE_LIMIT_PUBLIC`, `RATE_LIMIT_LOYALTY`, `RATE_LIMIT_WRITE` and `RATE_LIMIT_STANDARD`.
 
 ## Security design
 
 - Passwords are hashed with bcrypt, and sign-in needs a second one-time code. Codes expire and attempts are limited.
 - Access and refresh tokens are stored in cookies, with CSRF protection and per-group rate limits.
 - Every service validates its secrets at startup and refuses missing, short or placeholder values.
-- Migrations create demo accounts without a usable password. They are unlocked only by explicit environment variables,
-  and never in the `prod` profile.
+- Development-only features (demo accounts, data generators, sign-in codes in the log, virtual time) need an explicitly
+  active development profile. If one is switched on in production, or with no profile set, the backend refuses to start.
+- Migrations create demo accounts without a usable password.
+- Logs do not contain passwords, sign-in codes or rejected input values. Emails and phone numbers are masked, also inside
+  exception messages.
 - Compose publishes ports on `127.0.0.1` only and has no default database password.
 
 For a real deployment, connect the application as the non-superuser `app_tenant` role: PostgreSQL superusers bypass
@@ -221,7 +227,8 @@ docs/                       Postman collection and screenshots
 - Online payment through Telegram is disabled in the UI by default and needs real Telegram API credentials and a bank bot.
 - Rate limits are held in memory, so they apply per backend instance.
 - The Compose frontend runs the Vite development server. There is no production web server configuration.
-- The payment service has no automated tests.
+- The payment service has no automated tests, and `npm run lint` has no ESLint configuration in either Node.js project.
+- The backend uses Spring Boot 3.5, the last 3.x line. Moving to 4.x is a separate migration.
 - Interface text and many code comments are in Russian.
 
 ## Licensing

@@ -1,5 +1,6 @@
 package com.restaurant.service;
 
+import com.restaurant.util.LogSanitizer;
 import com.restaurant.exception.BusinessException;
 import com.restaurant.model.User;
 import com.restaurant.model.VerificationCode;
@@ -81,7 +82,7 @@ public class VerificationCodeService {
         // Отправляем email с кодом
         emailService.sendVerificationCode(user.getUsername(), code);
         
-        log.info("Verification code generated for user: {}, challengeId: {}", user.getUsername(), challengeId);
+        log.info("Verification code generated for user: {}, challengeId: {}", LogSanitizer.maskEmail(user.getUsername()), challengeId);
         
         return challengeId;
     }

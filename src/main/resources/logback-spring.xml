@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Spring Boot defaults plus %mask(...), used by logging.pattern.* in application.yml. -->
+<configuration>
+    <conversionRule conversionWord="mask" class="com.restaurant.util.PersonalDataMaskingConverter"/>
+    <include resource="org/springframework/boot/logging/logback/base.xml"/>
+</configuration>

@@ -84,6 +84,8 @@ services:
       - ./uploads:/app/uploads
     environment:
       APP_ENV: ${APP_ENV:-dev}
+      # Empty = production rules. "demo" (set by init-env.sh --demo) is required for the demo switches below.
+      SPRING_PROFILES_ACTIVE: ${COMPOSE_SPRING_PROFILE:-}
       ALLOW_INSECURE_DEV_SECRETS: ${ALLOW_INSECURE_DEV_SECRETS:-false}
       DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-restaurant_db_dev}
       DB_USERNAME: postgres
@@ -108,6 +110,12 @@ services:
       SEED_DEMO_USERS_PASSWORD: ${SEED_DEMO_USERS_PASSWORD:-}
       DEMO_ORDER_SEED_ENABLED: ${DEMO_ORDER_SEED_ENABLED:-false}
       DEMO_BOOKING_SEED_ENABLED: ${DEMO_BOOKING_SEED_ENABLED:-false}
+      # Requests per minute; raise these to run qa_test.sh
+      RATE_LIMIT_AUTH: ${RATE_LIMIT_AUTH:-10}
+      RATE_LIMIT_PUBLIC: ${RATE_LIMIT_PUBLIC:-45}
+      RATE_LIMIT_LOYALTY: ${RATE_LIMIT_LOYALTY:-45}
+      RATE_LIMIT_WRITE: ${RATE_LIMIT_WRITE:-15}
+      RATE_LIMIT_STANDARD: ${RATE_LIMIT_STANDARD:-200}
     depends_on:
       postgres:
         condition: service_healthy

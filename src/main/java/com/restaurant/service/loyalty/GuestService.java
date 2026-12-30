@@ -1,5 +1,6 @@
 package com.restaurant.service.loyalty;
 
+import com.restaurant.util.LogSanitizer;
 import com.restaurant.dto.loyalty.*;
 import com.restaurant.exception.BusinessException;
 import com.restaurant.exception.ResourceNotFoundException;
@@ -106,7 +107,7 @@ public class GuestService {
         account.setCurrentBalance(BigDecimal.ZERO);
         bonusAccountRepository.save(account);
 
-        log.info("Created loyalty guest id={}, phone={}", saved.getId(), phone);
+        log.info("Created loyalty guest id={}, phone={}", saved.getId(), LogSanitizer.maskPhone(phone));
         return GuestDto.fromEntity(saved);
     }
 

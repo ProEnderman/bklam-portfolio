@@ -1,5 +1,6 @@
 package com.restaurant.service;
 
+import com.restaurant.util.LogSanitizer;
 import com.restaurant.exception.BusinessException;
 import com.restaurant.exception.ResourceNotFoundException;
 import com.restaurant.model.Booking;
@@ -93,7 +94,7 @@ public class BookingOrderService {
                     bookingService.cancelBooking(b.getId());
                 }
             }
-            log.info("Dissolved and cancelled {} bookings: branchId={}, customer={}/{}", bookings.size(), branchId, customerName, customerPhone);
+            log.info("Dissolved and cancelled {} bookings: branchId={}, customerPhone={}", bookings.size(), branchId, LogSanitizer.maskPhone(customerPhone));
             return;
         }
         Restaurant branch = restaurantRepository.findById(branchId)
@@ -110,6 +111,6 @@ public class BookingOrderService {
             bookingRepository.save(b);
         }
         bookingOrderRepository.delete(temp);
-        log.info("Dissolved booking group: branchId={}, customer={}/{}, {} bookings unlinked from order", branchId, customerName, customerPhone, bookings.size());
+        log.info("Dissolved booking group: branchId={}, customerPhone={}, {} bookings unlinked from order", branchId, LogSanitizer.maskPhone(customerPhone), bookings.size());
     }
 }
